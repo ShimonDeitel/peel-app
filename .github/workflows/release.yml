@@ -57,9 +57,13 @@ jobs:
       - name: Install provisioning profile
         env:
           PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+          PROVISIONING_PROFILE_STICKERS_BASE64: ${{ secrets.PROVISIONING_PROFILE_STICKERS_BASE64 }}
+          PROVISIONING_PROFILE_KEYBOARD_BASE64: ${{ secrets.PROVISIONING_PROFILE_KEYBOARD_BASE64 }}
         run: |
           PP_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"; mkdir -p "$PP_DIR"
           echo -n "$PROVISIONING_PROFILE_BASE64" | base64 --decode -o "$PP_DIR/profile.mobileprovision"
+          echo -n "$PROVISIONING_PROFILE_STICKERS_BASE64" | base64 --decode -o "$PP_DIR/profile-stickers.mobileprovision"
+          echo -n "$PROVISIONING_PROFILE_KEYBOARD_BASE64" | base64 --decode -o "$PP_DIR/profile-keyboard.mobileprovision"
 
       - name: Archive
         env:
@@ -68,7 +72,7 @@ jobs:
           xcodebuild archive -project "$APP_NAME.xcodeproj" -scheme "$SCHEME" -configuration Release \
             -archivePath "$RUNNER_TEMP/$APP_NAME.xcarchive" -destination 'generic/platform=iOS' \
             CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$TEAM_ID" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" CODE_SIGN_IDENTITY="$SIGN_IDENTITY_SHA1" \
+            CODE_SIGN_IDENTITY="$SIGN_IDENTITY_SHA1" \
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
 
       - name: Export IPA
@@ -83,7 +87,7 @@ jobs:
           <key>teamID</key><string>$TEAM_ID</string>
           <key>signingStyle</key><string>manual</string>
           <key>signingCertificate</key><string>Apple Distribution</string>
-          <key>provisioningProfiles</key><dict><key>com.joshuadeitel.peel</key><string>$PROFILE_NAME</string></dict>
+          <key>provisioningProfiles</key><dict><key>com.joshuadeitel.peel</key><string>peel AppStore Distribution</string><key>com.joshuadeitel.peel.stickers</key><string>peel-stickers AppStore Distribution</string><key>com.joshuadeitel.peel.keyboard</key><string>peel-keyboard AppStore Distribution</string></dict>
           <key>destination</key><string>export</string>
           <key>uploadSymbols</key><true/>
           </dict></plist>
